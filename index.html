@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" id="htmlTag">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BegoryPharma</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        purple: {
+                            50: '#e0daeb',
+                            100: '#bdaecf',
+                            400: '#5c457d', 
+                            500: '#483563', 
+                            600: '#38294e',
+                            700: '#2c203d', 
+                            800: '#1d152a',
+                            900: '#150f1f', 
+                            950: '#0a070f'  
+                        },
+                        pink: {
+                            400: '#a82c61', 
+                            500: '#8c1f4e', 
+                            600: '#73143e',
+                            700: '#590a2e',
+                            850: '#3b021d', 
+                            900: '#260012'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+        
+        /* Fixed Layout Engine for Multi-directional Sidebar Cart Overlays */
+        .cart-sidebar-container {
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            height: 100%;
+            z-index: 100;
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        /* LTR Alignment (Slides out from the right side) */
+        [dir="ltr"] .cart-sidebar-container {
+            right: 0;
+            transform: translateX(100%);
+        }
+        [dir="ltr"] .cart-sidebar-container.active {
+            transform: translateX(0);
+        }
+        /* RTL Alignment (Slides out from the left side perfectly inline with system viewports) */
+        [dir="rtl"] .cart-sidebar-container {
+            left: 0;
+            transform: translateX(-100%);
+        }
+        [dir="rtl"] .cart-sidebar-container.active {
+            transform: translateX(0);
+        }
+    </style>
+</head>
+<body class="bg-purple-950 text-purple-100 font-sans antialiased selection:bg-pink-500 selection:text-white">
+
+    <header class="sticky top-0 bg-purple-900/95 backdrop-blur-md shadow-2xl z-40 border-b border-purple-800">
+        <div class="container mx-auto px-4 py-3 flex flex-col lg:flex-row justify-between items-center gap-4">
+            
+            <div class="w-full lg:w-auto flex flex-col sm:flex-row justify-between items-center gap-2">
+                <div class="w-full sm:w-auto flex justify-between items-center">
+                    <a href="#" onclick="navigate('brands')" class="text-xl sm:text-2xl font-bold text-pink-400 flex items-center gap-2 tracking-wide">
+                         BegoryPharma
+                    </a>
+                    
+                    <div class="flex items-center gap-3 sm:gap-4 lg:hidden">
+                        <button onclick="toggleLanguage()" class="text-xs font-bold bg-purple-950 px-2 py-1 rounded border border-purple-700">
+                            <span class="mobile-lang-text">عربي</span>
+                        </button>
+                        <button onclick="toggleCart()" class="relative p-2 text-purple-100">
+                            <i class="fa-solid fa-shopping-cart text-xl"></i>
+                            <span class="mobileCartCount absolute -top-1 -right-1 bg-pink-500 text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-bold">0</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="flex gap-4 text-xs mt-2 sm:mt-0 lg:hidden border-t border-purple-800/60 pt-2 sm:pt-0 sm:border-t-0 w-full justify-center sm:w-auto">
+                    <button onclick="selectBrand('Brand Alpha')" class="text-pink-400 font-semibold hover:underline brand-nav-alpha">Brand Alpha</button>
+                    <span class="text-purple-700">|</span>
+                    <button onclick="selectBrand('Brand Beta')" class="text-purple-300 font-semibold hover:underline brand-nav-beta">Brand Beta</button>
+                </div>
+            </div>
+
+            <div class="w-full lg:max-w-md relative">
+                <input type="text" id="searchInput" oninput="handleSearch()" placeholder="Search medicine, vitamins, skincare..." class="w-full pl-10 pr-10 py-2 text-sm border border-purple-700 rounded-full focus:outline-none focus:ring-2 focus:ring-pink-500 bg-purple-950 text-purple-100 placeholder-purple-400">
+                <i class="fa-solid fa-magnifying-glass absolute left-3.5 rtl:left-auto rtl:right-3.5 top-2.5 text-purple-500 text-sm"></i>
+            </div>
+
+            <div class="hidden lg:flex items-center gap-6">
+                <nav class="flex gap-5 font-medium text-purple-300 text-sm items-center">
+                    <button onclick="navigate('brands')" id="navHome" class="hover:text-pink-400 transition">Home</button>
+                    
+                    <span class="text-purple-800">|</span>
+                    <button onclick="selectBrand('Brand Alpha')" class="hover:text-pink-400 transition brand-nav-alpha">Brand Alpha</button>
+                    <button onclick="selectBrand('Brand Beta')" class="hover:text-pink-400 transition brand-nav-beta">Brand Beta</button>
+                </nav>
+                
+                <div class="flex gap-3 text-lg border-l border-purple-800 pl-4 rtl:border-l-0 rtl:border-r rtl:pl-0 rtl:pr-4">
+                    <a href="https://www.instagram.com/bodybeautykw" target="_blank" class="text-pink-500 hover:scale-110 transition"><i class="fa-brands fa-instagram"></i></a>
+                    <a href="https://wa.me/+96598996100" target="_blank" class="text-purple-400 hover:scale-110 transition"><i class="fa-brands fa-whatsapp"></i></a>
+                </div>
+
+                <button onclick="toggleLanguage()" class="px-3 py-1.5 bg-purple-950 text-purple-100 font-bold rounded-lg border border-purple-700 hover:bg-purple-800 transition text-xs flex items-center gap-1.5">
+                    <i class="fa-solid fa-globe text-pink-400"></i> <span id="langBtnText">عربي</span>
+                </button>
+
+                <button onclick="toggleCart()" class="relative p-2 bg-purple-950 text-purple-100 rounded-full hover:bg-purple-800 transition border border-purple-700">
+                    <i class="fa-solid fa-shopping-cart text-lg"></i>
+                    <span id="desktopCartCount" class="absolute -top-1 -right-1 bg-pink-500 text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-bold shadow-md">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <div class="container mx-auto px-4 py-6 md:py-10 max-w-7xl">
+        
+        <div class="bg-gradient-to-r from-purple-900 via-pink-900 to-purple-900 rounded-2xl p-6 sm:p-10 text-white mb-8 md:mb-12 shadow-2xl border border-purple-800 text-center md:text-left rtl:text-right">
+            <h1 class="text-2xl sm:text-3xl md:text-5xl font-bold mb-2 tracking-tight leading-tight" id="heroTitle">Your Health, Our Priority</h1>
+            <p class="text-purple-200 text-sm sm:text-base md:text-lg max-w-2xl" id="heroSub">Browse genuine medicines & wellness products. Order instantly via WhatsApp.</p>
+        </div>
+
+        <main id="brandsPage" class="block">
+            <h2 class="text-xl sm:text-2xl font-bold mb-6 text-purple-100 tracking-wide text-center md:text-left rtl:text-right" id="brandsHeading">Select a Brand</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 max-w-4xl mx-auto">
+                <div onclick="selectBrand('Brand Alpha')" class="bg-purple-900 p-6 sm:p-8 rounded-2xl shadow-2xl border border-purple-800 text-center cursor-pointer hover:shadow-pink-950/40 transition transform hover:-translate-y-1.5 hover:border-pink-600 group">
+                    <div class="text-4xl sm:text-5xl text-pink-500 mb-4 group-hover:scale-105 transition-transform"><i class="fa-solid fa-square-h"></i></div>
+                    <h3 class="font-bold text-xl sm:text-2xl text-purple-100 brand-display-name" data-en="Brand Alpha" data-ar="براند ألفا">Brand Alpha</h3>
+                    <p class="text-purple-300 mt-2 text-xs sm:text-sm brand-display-desc" data-en="Premium medical supplies and curated prescription formulas." data-ar="المستلزمات الطبية المتميزة وتركيبات الوصفات الطبية المعتمدة.">Premium medical supplies and curated prescription formulas.</p>
+                </div>
+                <div onclick="selectBrand('Brand Beta')" class="bg-purple-900 p-6 sm:p-8 rounded-2xl shadow-2xl border border-purple-800 text-center cursor-pointer hover:shadow-pink-950/40 transition transform hover:-translate-y-1.5 hover:border-pink-600 group">
+                    <div class="text-4xl sm:text-5xl text-purple-400 mb-4 group-hover:scale-105 transition-transform"><i class="fa-solid fa-kit-medical"></i></div>
+                    <h3 class="font-bold text-xl sm:text-2xl text-purple-100 brand-display-name" data-en="Brand Beta" data-ar="براند بيتا">Brand Beta</h3>
+                    <p class="text-purple-300 mt-2 text-xs sm:text-sm brand-display-desc" data-en="Holistic organic vitamins, premium skincare, and baby care solutions." data-ar="الفيتامينات العضوية الشاملة، العناية الفائقة بالبشرة، وحلول رعاية الأطفال.">Holistic organic vitamins, premium skincare, and baby care solutions.</p>
+                </div>
+            </div>
+        </main>
+
+        <main id="categoriesPage" class="hidden">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 md:mb-8">
+                <h2 class="text-xl sm:text-2xl font-bold text-purple-100 tracking-wide" id="selectedBrandTitle">Categories</h2>
+                <button onclick="navigate('brands')" class="text-pink-400 text-sm font-medium hover:underline flex items-center gap-2 self-start sm:self-auto back-to-brands-text"><i class="fa-solid fa-arrow-left rtl:rotate-180"></i> Change Brand</button>
+            </div>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
+                <div onclick="filterCategory('Medicines')" class="bg-purple-900 p-4 sm:p-6 rounded-xl shadow-2xl border border-purple-800 text-center cursor-pointer transition transform hover:-translate-y-1 hover:border-pink-700">
+                    <div class="text-3xl sm:text-4xl text-purple-400 mb-2.5"><i class="fa-solid fa-pills"></i></div>
+                    <h3 class="font-semibold text-sm sm:text-base cat-name text-purple-100" data-en="Medicines" data-ar="الأدوية">Medicines</h3>
+                </div>
+                <div onclick="filterCategory('Wellness')" class="bg-purple-900 p-4 sm:p-6 rounded-xl shadow-2xl border border-purple-800 text-center cursor-pointer transition transform hover:-translate-y-1 hover:border-pink-700">
+                    <div class="text-3xl sm:text-4xl text-pink-500 mb-2.5"><i class="fa-solid fa-heart-pulse"></i></div>
+                    <h3 class="font-semibold text-sm sm:text-base cat-name text-purple-100" data-en="Wellness & Vitamins" data-ar="الصحة والفيتامينات">Wellness & Vitamins</h3>
+                </div>
+                <div onclick="filterCategory('Skincare')" class="bg-purple-900 p-4 sm:p-6 rounded-xl shadow-2xl border border-purple-800 text-center cursor-pointer transition transform hover:-translate-y-1 hover:border-pink-700">
+                    <div class="text-3xl sm:text-4xl text-purple-400 mb-2.5"><i class="fa-solid fa-pump-soap"></i></div>
+                    <h3 class="font-semibold text-sm sm:text-base cat-name text-purple-100" data-en="Skincare" data-ar="العناية بالبشرة">Skincare</h3>
+                </div>
+                <div onclick="filterCategory('Baby')" class="bg-purple-900 p-4 sm:p-6 rounded-xl shadow-2xl border border-purple-800 text-center cursor-pointer transition transform hover:-translate-y-1 hover:border-pink-700">
+                    <div class="text-3xl sm:text-4xl text-pink-500 mb-2.5"><i class="fa-solid fa-baby"></i></div>
+                    <h3 class="font-semibold text-sm sm:text-base cat-name text-purple-100" data-en="Baby Care" data-ar="العناية بالطفل">Baby Care</h3>
+                </div>
+            </div>
+        </main>
+
+        <main id="shopPage" class="hidden">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                <h2 id="shopTitle" class="text-xl sm:text-2xl font-bold text-purple-100">All Products</h2>
+                <button onclick="revertFromShop()" id="backBtn" class="text-pink-400 text-sm font-medium hover:underline flex items-center gap-2 self-start sm:self-auto"><i class="fa-solid fa-arrow-left rtl:rotate-180"></i> Back to Categories</button>
+            </div>
+            
+            <div id="productsGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+                </div>
+        </main>
+    </div>
+
+    <div id="productInfoModal" class="fixed inset-0 bg-black/85 z-50 flex items-center justify-center p-3 sm:p-4 hidden backdrop-blur-md">
+        <div class="bg-purple-900 w-full max-w-2xl rounded-2xl overflow-hidden shadow-2xl relative animate-fade-in border border-purple-800 max-h-[90vh] overflow-y-auto">
+            <button onclick="closeProductInfo()" class="absolute top-3 right-3 rtl:right-auto rtl:left-3 text-purple-400 hover:text-pink-400 text-3xl z-10">&times;</button>
+            <div class="grid grid-cols-1 md:grid-cols-2">
+                <div class="h-56 sm:h-72 md:h-full bg-purple-950 flex items-center justify-center relative">
+                    <img id="modalProductImg" src="" alt="" class="w-full h-full object-cover">
+                    <span id="modalDiscountBadge" class="absolute top-4 left-4 bg-pink-600 text-white font-black text-xs px-2 py-1 rounded border border-pink-400 hidden"></span>
+                </div>
+                <div class="p-5 sm:p-6 flex flex-col justify-between bg-purple-900">
+                    <div>
+                        <span id="modalProductCategory" class="text-[10px] sm:text-xs font-semibold text-pink-300 bg-pink-950 px-2 py-1 rounded-full border border-pink-900"></span>
+                        <h3 id="modalProductName" class="text-xl sm:text-2xl font-bold text-purple-100 mt-2 sm:mt-3"></h3>
+                        <p id="modalProductDesc" class="text-purple-300 text-xs sm:text-sm mt-3 sm:mt-4 leading-relaxed"></p>
+                    </div>
+                    <div class="mt-6 border-t pt-4 border-purple-800">
+                        <div id="modalProductPriceContainer" class="flex items-baseline gap-2 mb-4">
+                            <span id="modalProductPrice" class="text-xl sm:text-2xl font-black text-pink-400"></span>
+                            <span id="modalProductOldPrice" class="text-base sm:text-lg text-purple-400/90 line-through hidden font-bold"></span>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3" id="modalActionButtons">
+                            </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="cartSidebar" class="cart-sidebar-container w-full sm:w-96 max-w-full bg-purple-900 shadow-2xl flex flex-col border-l border-purple-800 rtl:border-l-0 rtl:border-r">
+        <div class="p-4 border-b flex justify-between items-center bg-purple-950 text-purple-100 border-purple-800">
+            <h3 class="text-lg sm:text-xl font-bold flex items-center gap-2" id="cartTitle"><i class="fa-solid fa-shopping-cart text-pink-500"></i> Your Cart</h3>
+            <button onclick="toggleCart()" class="text-2xl hover:text-pink-400">&times;</button>
+        </div>
+
+        <div id="cartItemsList" class="flex-1 overflow-y-auto p-4 space-y-4 bg-purple-950 text-purple-100">
+            </div>
+
+        <div class="p-4 border-t bg-purple-900 border-purple-800">
+            <div class="flex justify-between font-bold text-base sm:text-lg mb-4 text-purple-100">
+                <span id="cartTotalLabel">Total:</span>
+                <span id="cartTotal">0.000 KWD</span>
+            </div>
+            <button onclick="checkoutWhatsApp()" id="checkoutBtn" class="w-full bg-pink-600 text-white py-3 rounded-lg text-sm sm:text-base font-bold flex items-center justify-center gap-2 hover:bg-pink-700 transition shadow-lg">
+                <i class="fa-brands fa-whatsapp text-xl"></i> Checkout via WhatsApp
+            </button>
+        </div>
+    </div>
+
+    <footer class="bg-purple-950 text-purple-400 mt-16 md:mt-20 py-8 border-t border-purple-900">
+        <div class="container mx-auto px-4 text-center space-y-4 max-w-7xl">
+            <p class="text-white font-bold text-base sm:text-lg">BegoryPharma System</p>
+            <p id="footerSub" class="text-xs sm:text-sm">Need custom help? Contact us directly via our social networks.</p>
+            <div class="flex justify-center gap-6 text-2xl">
+                <a href="https://www.instagram.com/bodybeautykw" target="_blank" class="hover:text-pink-500 transition"><i class="fa-brands fa-instagram"></i></a>
+                <a href="https://wa.me/+96598996100" target="_blank" class="hover:text-purple-500 transition"><i class="fa-brands fa-whatsapp"></i></a>
+            </div>
+            <p class="text-[10px] text-purple-600">&copy; 2026 BegoryPharma. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        const WHATSAPP_NUMBER = "+96598996100"; 
+
+        let currentLang = 'en';
+        let activeBrand = null; 
+
+        const translations = {
+            en: {
+                title: "BegoryPharma | Your Online Pharmacy",
+                home: "Home",
+                shop: "Shop All",
+                searchPlaceholder: "Search medicine, vitamins, skincare...",
+                heroTitle: "Your Health, Our Priority",
+                heroSub: "Browse genuine medicines & wellness products. Order instantly via WhatsApp.",
+                brandsHeading: "Select a Brand",
+                backBtn: " Back to Categories",
+                allProducts: "All Products",
+                searchResults: 'Search Results for ',
+                department: ' Department',
+                cartTitle: "Your Cart",
+                cartEmpty: "Your cart is empty.",
+                cartTotalLabel: "Total:",
+                checkoutBtn: " Checkout via WhatsApp",
+                addToCart: " Add to Cart",
+                buyNow: " Buy Now",
+                footerSub: "Need custom help? Contact us directly via our social networks.",
+                currency: "KWD",
+                noItems: "No items found matching your criteria.",
+                emptyAlert: "Your cart is empty!",
+                sale: "SALE",
+                changeBrand: " Change Brand",
+                alpha: "Brand Alpha",
+                beta: "Brand Beta"
+            },
+            ar: {
+                title: "بيجوري فارما | صيدليتك أونلاين",
+                home: "الرئيسية",
+                shop: "كل المنتجات",
+                searchPlaceholder: "ابحث عن الأدوية، الفيتامينات، العناية بالبشرة...",
+                heroTitle: "صحتك هي أولويتنا",
+                heroSub: "تصفح الأدوية الأصلية والمنتجات الصحية. اطلب فوراً عبر الواتساب.",
+                brandsHeading: "اختر البراند",
+                backBtn: " العودة إلى الفئات",
+                allProducts: "جميع المنتجات",
+                searchResults: 'نتائج البحث عن ',
+                department: ' قسم',
+                cartTitle: "عربة التسوق",
+                cartEmpty: "عربة التسوق فارغة.",
+                cartTotalLabel: "الإجمالي:",
+                checkoutBtn: " إتمام الطلب عبر الواتساب",
+                addToCart: " أضف للعربة",
+                buyNow: " شراء الآن",
+                footerSub: "هل تحتاج إلى مساعدة؟ تواصل معنا مباشرة عبر شبكاتنا الاجتماعية.",
+                currency: "د.ك",
+                noItems: "لم يتم العثور على منتجات تطابق بحثك.",
+                emptyAlert: "عربة التسوق فارغة!",
+                sale: "خصم",
+                changeBrand: " تغيير البراند",
+                alpha: "براند ألفا",
+                beta: "براند بيتا"
+            }
+        };
+
+        const products = [
+            { id: 1, brand: "Brand Alpha", nameEn: "Paracetamol 500mg", nameAr: "باراسيتامول ٥٠0 ملغ", descEn: "Effective pain relief and fever reducer. Suitable for headaches, muscle aches, and common colds.", descAr: "مسكن فعال للآلام وخافض للحرارة. مناسب للصداع وآلام العضلات ونزلات البرد الشائعة.", price: 1.550, discount: "on", percentage: 10, category: "Medicines", img: "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=400" },
+            { id: 2, brand: "Brand Alpha", nameEn: "Ibuprofen 400mg", nameAr: "إيبوبروفين ٤٠٠ ملغ", descEn: "Non-steroidal anti-inflammatory drug (NSAID) designed to target swelling, toothaches, and back pain.", descAr: "مضاد للالتهابات غير الستيروئيدية مصمم لاستهداف التورم وآلام الأسنان وآلام الظهر.", price: 2.250, discount: "off", percentage: 0, category: "Medicines", img: "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?w=400" },
+            { id: 3, brand: "Brand Beta", nameEn: "Vitamin C 1000mg", nameAr: "فيتامين سي ١٠٠٠ ملغ", descEn: "High-potency antioxidant support to boost your immune system health and vitalize overall daily energy.", descAr: "دعم قوي بمضادات الأكسدة لتعزيز صحة الجهاز المناعي وتنشيط الطاقة اليومية العامة.", price: 4.950, discount: "on", percentage: 15, category: "Wellness", img: "https://images.unsplash.com/photo-1616679911721-efe6eec18fcd?w=400" },
+            { id: 4, brand: "Brand Beta", nameEn: "Multivitamin Gummies", nameAr: "حلاو فيتامينات متعددة", descEn: "Delicious premium daily chewable formula packed with essential vitamins tailored for whole-body vital nourishment.", descAr: "تركيبة مضغ يومية لذيقة ومليئة بالفيتامينات الأساسية المصممة للتغذية الحيوية للجسم بالكامل.", price: 6.800, discount: "off", percentage: 0, category: "Wellness", img: "https://images.unsplash.com/photo-1616679911721-efe6eec18fcd?w=400" },
+            { id: 5, brand: "Brand Alpha", nameEn: "Alpha Hydrating Serum", nameAr: "سيروم ألفا لترطيب الوجه", descEn: "Rich hyaluronic acid facial serum that locks in deep moisture, eliminates fine lines, and illuminates radiance.", descAr: "سيروم غني بحمض الهيالورونيك للوجه يحبس الرطوبة العميقة، ويقضي على الخطوط الدقيقة، ويمنحك إشراقة مميزة.", price: 8.500, discount: "on", percentage: 20, category: "Skincare", img: "https://images.unsplash.com/photo-1608248597481-496100c80836?w=400" },
+            { id: 6, brand: "Brand Beta", nameEn: "Beta SPF 50+ Sunscreen", nameAr: "واقي شمس بيتا ٥٠+", descEn: "Broad-spectrum ultra-lightweight shield protecting against harmful UV damage. Oil-free and water-resistant.", descAr: "درع واسع الطيف وخفيف الوزن للغاية يحمي من أضرار الأشعة فوق البنفسجية الضارة. خالي من الزيوت ومقاوم للماء.", price: 7.200, discount: "off", percentage: 0, category: "Skincare", img: "https://images.unsplash.com/photo-1608248597481-496100c80836?w=400" },
+            { id: 7, brand: "Brand Alpha", nameEn: "Alpha Gentle Baby Shampoo", nameAr: "شامبو ألفا اللطيف للأطفال", descEn: "Tear-free hypoallergenic botanical wash designed specifically to condition ultra-sensitive infant hair skin.", descAr: "غسول نباتي مضاد للحساسية وخالي من الدموع مصمم خصيصًا لتنظيف شعر وبشرة الرضع الحساسة.", price: 3.150, discount: "off", percentage: 0, category: "Baby", img: "https://images.unsplash.com/photo-1515488042361-404e9250afef?w=400" },
+            { id: 8, brand: "Brand Beta", nameEn: "Beta Baby Sensitive Wipes", nameAr: "مناديل بيتا الحساسة للأطفال", descEn: "Fragrance-free, pH balanced pure water wipes configured cleanly for delicate baby skincare processes.", descAr: "مناديل مبللة مائية نقية خالية من العطور ومتوازنة الحموضة ومعدة خصيصًا لعمليات العناية ببشرة الأطفال الحساسة.", price: 1.200, discount: "on", percentage: 25, category: "Baby", img: "https://images.unsplash.com/photo-1515488042361-404e9250afef?w=400" }
+        ];
+
+        let cart = [];
+
+        function getEffectivePrice(product) {
+            if (product.discount === "on" && product.percentage > 0) {
+                let rawPrice = product.price * (1 - (product.percentage / 100));
+                return Math.round(rawPrice * 10) / 10;
+            }
+            return product.price;
+        }
+
+        // COOKIES STORAGE
+        function setCookie(name, value, days) {
+            const date = new Date();
+            date.setTime(date.getTime() + (days * 24 * 60 * 60 * 1000));
+            const expires = "expires=" + date.toUTCString();
+            document.cookie = name + "=" + encodeURIComponent(JSON.stringify(value)) + ";" + expires + ";path=/";
+        }
+
+        function getCookie(name) {
+            const cookieName = name + "=";
+            const decodedCookie = decodeURIComponent(document.cookie);
+            const ca = decodedCookie.split(';');
+            for (let i = 0; i < ca.length; i++) {
+                let c = ca[i].trim();
+                if (c.indexOf(cookieName) == 0) {
+                    return JSON.parse(c.substring(cookieName.length, c.length));
+                }
+            }
+            return null;
+        }
+
+        function loadCartFromCookies() {
+            const savedCart = getCookie("begory_pharm_cart");
+            if (savedCart) {
+                cart = savedCart;
+            }
+            updateCartUI();
+        }
+
+        // LANGUAGE TOGGLE TRANSLATION SYSTEM
+        function toggleLanguage() {
+            currentLang = (currentLang === 'en') ? 'ar' : 'en';
+            
+            const html = document.getElementById('htmlTag');
+            html.setAttribute('dir', currentLang === 'ar' ? 'rtl' : 'ltr');
+            html.setAttribute('lang', currentLang);
+
+            document.title = translations[currentLang].title;
+            document.getElementById('navHome').innerText = translations[currentLang].home;
+            document.getElementById('searchInput').placeholder = translations[currentLang].searchPlaceholder;
+            document.getElementById('heroTitle').innerText = translations[currentLang].heroTitle;
+            document.getElementById('heroSub').innerText = translations[currentLang].heroSub;
+            document.getElementById('brandsHeading').innerText = translations[currentLang].brandsHeading;
+            
+            // Translate explicit Brand navigation items
+            document.querySelectorAll('.brand-nav-alpha').forEach(el => el.innerText = translations[currentLang].alpha);
+            document.querySelectorAll('.brand-nav-beta').forEach(el => el.innerText = translations[currentLang].beta);
+
+            document.getElementById('backBtn').innerHTML = currentLang === 'ar' 
+                ? 'العودة إلى الفئات <i class="fa-solid fa-arrow-left rotate-180"></i>' 
+                : '<i class="fa-solid fa-arrow-left"></i> Back to Categories';
+            
+            document.querySelectorAll('.back-to-brands-text').forEach(el => {
+                el.innerHTML = currentLang === 'ar' 
+                    ? 'تغيير البراند <i class="fa-solid fa-arrow-left rotate-180"></i>' 
+                    : '<i class="fa-solid fa-arrow-left"></i> Change Brand';
+            });
+
+            document.getElementById('cartTitle').innerHTML = `<i class="fa-solid fa-shopping-cart text-pink-500"></i> ` + translations[currentLang].cartTitle;
+            document.getElementById('cartTotalLabel').innerText = translations[currentLang].cartTotalLabel;
+            document.getElementById('checkoutBtn').innerHTML = `<i class="fa-brands fa-whatsapp text-xl"></i> ` + translations[currentLang].checkoutBtn;
+            document.getElementById('footerSub').innerText = translations[currentLang].footerSub;
+            document.getElementById('langBtnText').innerText = currentLang === 'en' ? 'عربي' : 'EN';
+            document.querySelectorAll('.mobile-lang-text').forEach(el => el.innerText = currentLang === 'en' ? 'عربي' : 'EN');
+
+            document.querySelectorAll('.brand-display-name').forEach(el => el.innerText = el.getAttribute(`data-${currentLang}`));
+            document.querySelectorAll('.brand-display-desc').forEach(el => el.innerText = el.getAttribute(`data-${currentLang}`));
+            document.querySelectorAll('.cat-name').forEach(el => el.innerText = el.getAttribute(`data-${currentLang}`));
+
+            if (activeBrand) {
+                updateBrandHeaderName();
+            }
+
+            updateCartUI();
+            
+            if (!document.getElementById('shopPage').classList.contains('hidden')) {
+                const query = document.getElementById('searchInput').value;
+                if(query.trim() !== '') {
+                    handleSearch();
+                }
+            }
+            
+            if(!document.getElementById('productInfoModal').classList.contains('hidden')) {
+                const currentModalId = document.getElementById('productInfoModal').getAttribute('data-active-id');
+                if(currentModalId) openProductInfo(parseInt(currentModalId));
+            }
+        }
+
+        // INTERACTIVE SCREEN CONTROLS
+        function navigate(page) {
+            document.getElementById('brandsPage').classList.add('hidden');
+            document.getElementById('categoriesPage').classList.add('hidden');
+            document.getElementById('shopPage').classList.add('hidden');
+
+            if (page === 'brands') {
+                activeBrand = null;
+                document.getElementById('brandsPage').classList.remove('hidden');
+                document.getElementById('searchInput').value = '';
+            } else if (page === 'categories') {
+                document.getElementById('categoriesPage').classList.remove('hidden');
+            } else if (page === 'shop') {
+                document.getElementById('shopPage').classList.remove('hidden');
+                document.getElementById('shopTitle').innerText = translations[currentLang].allProducts;
+                renderProducts(products); 
+            }
+        }
+
+        function selectBrand(brandName) {
+            activeBrand = brandName;
+            updateBrandHeaderName();
+            navigate('categories');
+        }
+
+        function updateBrandHeaderName() {
+            let label = activeBrand;
+            if (currentLang === 'ar') {
+                label = (activeBrand === 'Brand Alpha') ? 'براند ألفا' : 'براند بيتا';
+            }
+            document.getElementById('selectedBrandTitle').innerText = label;
+        }
+
+        function filterCategory(category) {
+            document.getElementById('categoriesPage').classList.add('hidden');
+            document.getElementById('shopPage').classList.remove('hidden');
+            
+            let catTitle = category;
+            if(currentLang === 'ar') {
+                if(category === 'Medicines') catTitle = "الأدوية";
+                if(category === 'Wellness') catTitle = "الصحة والفيتامينات";
+                if(category === 'Skincare') catTitle = "العناية بالبشرة";
+                if(category === 'Baby') catTitle = "العناية بالطفل";
+            }
+            
+            let brandLabel = activeBrand;
+            if (currentLang === 'ar') {
+                brandLabel = (activeBrand === 'Brand Alpha') ? 'براند ألفا' : 'براند بيتا';
+            }
+
+            document.getElementById('shopTitle').innerText = currentLang === 'ar' 
+                ? `${brandLabel} - قسم ${catTitle}` 
+                : `${brandLabel} - ${catTitle} ${translations[currentLang].department}`;
+            
+            const filtered = products.filter(p => p.brand === activeBrand && p.category === category);
+            renderProducts(filtered);
+        }
+
+        function revertFromShop() {
+            if (activeBrand) {
+                navigate('categories');
+            } else {
+                navigate('brands');
+            }
+        }
+
+        function handleSearch() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            if(query.trim() === "") {
+                revertFromShop();
+                return;
+            }
+
+            document.getElementById('brandsPage').classList.add('hidden');
+            document.getElementById('categoriesPage').classList.add('hidden');
+            document.getElementById('shopPage').classList.remove('hidden');
+            document.getElementById('shopTitle').innerText = `${translations[currentLang].searchResults} "${query}"`;
+
+            const filtered = products.filter(p => 
+                p.nameEn.toLowerCase().includes(query) || 
+                p.nameAr.toLowerCase().includes(query) ||
+                p.category.toLowerCase().includes(query) ||
+                p.brand.toLowerCase().includes(query)
+            );
+            renderProducts(filtered);
+        }
+
+        // DETAILED OVERLAY POPUPS
+        function openProductInfo(id) {
+            const product = products.find(p => p.id === id);
+            if(!product) return;
+
+            const modal = document.getElementById('productInfoModal');
+            modal.setAttribute('data-active-id', id);
+
+            const name = currentLang === 'en' ? product.nameEn : product.nameAr;
+            const desc = currentLang === 'en' ? product.descEn : product.descAr;
+            const effectivePrice = getEffectivePrice(product);
+            
+            document.getElementById('modalProductImg').src = product.img;
+            document.getElementById('modalProductImg').alt = name;
+            document.getElementById('modalProductCategory').innerText = product.category;
+            document.getElementById('modalProductName').innerText = name;
+            document.getElementById('modalProductDesc').innerText = desc;
+            
+            document.getElementById('modalProductPrice').innerText = `${effectivePrice.toFixed(3)} ${translations[currentLang].currency}`;
+            
+            const badge = document.getElementById('modalDiscountBadge');
+            const oldPriceEl = document.getElementById('modalProductOldPrice');
+            
+            if (product.discount === "on" && product.percentage > 0) {
+                badge.innerText = `-${product.percentage}% ${translations[currentLang].sale}`;
+                badge.classList.remove('hidden');
+                oldPriceEl.innerText = `${product.price.toFixed(3)} ${translations[currentLang].currency}`;
+                oldPriceEl.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+                oldPriceEl.classList.add('hidden');
+            }
+
+            const whatsappItemMsg = currentLang === 'en' 
+                ? `Hi, I'm interested in buying from BegoryPharma: ${product.nameEn} (${effectivePrice.toFixed(3)} KWD)`
+                : `مرحباً بيجوري فارما، أود شراء: ${product.nameAr} (${effectivePrice.toFixed(3)} د.ك)`;
+
+            document.getElementById('modalActionButtons').innerHTML = `
+                <button onclick="addToCart(${product.id})" class="bg-purple-600 hover:bg-purple-500 text-white py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 shadow-md">
+                    <i class="fa-solid fa-plus text-pink-400"></i> ${translations[currentLang].addToCart}
+                </button>
+                <a href="https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(whatsappItemMsg)}" target="_blank" class="border border-pink-500 text-pink-400 hover:bg-pink-900 py-2.5 sm:py-3 rounded-xl text-xs sm:text-sm font-bold transition text-center flex items-center justify-center gap-1.5">
+                    <i class="fa-brands fa-whatsapp"></i> ${translations[currentLang].buyNow}
+                </a>
+            `;
+
+            modal.classList.remove('hidden');
+        }
+
+        // CARD GENERATION ENGINE
+        function renderProducts(productsList) {
+            const grid = document.getElementById('productsGrid');
+            grid.innerHTML = "";
+
+            if(productsList.length === 0) {
+                grid.innerHTML = `<p class="col-span-full text-center text-purple-400 py-10 text-sm">${translations[currentLang].noItems}</p>`;
+                return;
+            }
+
+            productsList.forEach(product => {
+                const name = currentLang === 'en' ? product.nameEn : product.nameAr;
+                const effectivePrice = getEffectivePrice(product);
+                const hasDiscount = product.discount === "on" && product.percentage > 0;
+
+                const whatsappItemMsg = currentLang === 'en' 
+                    ? `Hi, I'm interested in buying from BegoryPharma: ${product.nameEn} (${effectivePrice.toFixed(3)} KWD)`
+                    : `مرحباً بيجوري فارما، أود شراء: ${product.nameAr} (${effectivePrice.toFixed(3)} د.ك)`;
+
+                grid.innerHTML += `
+                    <div class="bg-purple-900 rounded-xl shadow-2xl border border-purple-800 overflow-hidden hover:shadow-md transition flex flex-col hover:border-pink-500 relative">
+                        ${hasDiscount ? `
+                            <span class="absolute top-3 left-3 z-10 bg-pink-500 text-white text-[10px] font-black px-2 py-0.5 rounded border border-pink-400">
+                                -${product.percentage}%
+                            </span>
+                        ` : ''}
+                        <img src="${product.img}" alt="${name}" onclick="openProductInfo(${product.id})" class="h-40 sm:h-48 w-full object-cover bg-purple-950 cursor-pointer hover:scale-105 transition-transform duration-300">
+                        <div class="p-4 flex-1 flex flex-col justify-between">
+                            <div>
+                                <span class="text-[10px] font-semibold text-purple-100 bg-purple-950 px-2 py-0.5 rounded-full border border-purple-800">${product.category}</span>
+                                <h3 onclick="openProductInfo(${product.id})" class="font-bold text-purple-100 mt-2 text-sm sm:text-base cursor-pointer hover:text-pink-400 transition line-clamp-1">${name}</h3>
+                            </div>
+                            <div class="mt-4">
+                                <div class="flex items-baseline gap-2 mb-3 flex-wrap">
+                                    <span class="text-base sm:text-lg font-black text-pink-400">${effectivePrice.toFixed(3)} ${translations[currentLang].currency}</span>
+                                    ${hasDiscount ? `<span class="text-xs sm:text-sm font-bold text-purple-400/80 line-through">${product.price.toFixed(3)}</span>` : ''}
+                                </div>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <button onclick="addToCart(${product.id})" class="bg-purple-600 hover:bg-purple-500 text-white py-2 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1 shadow-sm">
+                                        <i class="fa-solid fa-plus text-pink-400"></i> ${translations[currentLang].addToCart}
+                                    </button>
+                                    <a href="https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(whatsappItemMsg)}" target="_blank" class="border border-pink-500 text-pink-400 hover:bg-pink-900 py-2 rounded-lg text-xs font-semibold transition text-center flex items-center justify-center gap-1">
+                                        <i class="fa-brands fa-whatsapp"></i> ${translations[currentLang].buyNow}
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function closeProductInfo() {
+            document.getElementById('productInfoModal').classList.add('hidden');
+            document.getElementById('productInfoModal').removeAttribute('data-active-id');
+        }
+
+        function toggleCart() {
+            document.getElementById('cartSidebar').classList.toggle('active');
+        }
+
+        function addToCart(id) {
+            const itemIndex = cart.findIndex(item => item.id === id);
+            if (itemIndex > -1) {
+                cart[itemIndex].quantity += 1;
+            } else {
+                const product = products.find(p => p.id === id);
+                const precisePrice = getEffectivePrice(product);
+                cart.push({ ...product, price: precisePrice, quantity: 1 });
+            }
+            setCookie("begory_pharm_cart", cart, 2);
+            updateCartUI();
+        }
+
+        function changeQuantity(id, amount) {
+            const itemIndex = cart.findIndex(item => item.id === id);
+            if (itemIndex > -1) {
+                cart[itemIndex].quantity += amount;
+                if (cart[itemIndex].quantity <= 0) {
+                    cart.splice(itemIndex, 1);
+                }
+            }
+            setCookie("begory_pharm_cart", cart, 2);
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            const totalCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+            
+            document.getElementById('desktopCartCount').innerText = totalCount;
+            document.querySelectorAll('.mobileCartCount').forEach(el => el.innerText = totalCount);
+
+            const list = document.getElementById('cartItemsList');
+            list.innerHTML = "";
+
+            if(cart.length === 0) {
+                list.innerHTML = `<p class="text-center text-purple-400 py-8 text-sm">${translations[currentLang].cartEmpty}</p>`;
+                document.getElementById('cartTotal').innerText = `0.000 ${translations[currentLang].currency}`;
+                return;
+            }
+
+            let totalPrice = 0;
+            cart.forEach(item => {
+                const subtotal = item.price * item.quantity;
+                totalPrice += subtotal;
+                const itemName = currentLang === 'en' ? item.nameEn : item.nameAr;
+                list.innerHTML += `
+                    <div class="flex items-center justify-between border-b pb-3 border-purple-800 gap-4">
+                        <div class="flex-1">
+                            <h4 class="font-semibold text-purple-100 text-xs sm:text-sm leading-tight">${itemName}</h4>
+                            <span class="text-xs text-pink-400 font-medium block mt-0.5">${item.price.toFixed(3)} ${translations[currentLang].currency}</span>
+                        </div>
+                        <div class="flex items-center gap-2" dir="ltr">
+                            <button onclick="changeQuantity(${item.id}, -1)" class="w-6 h-6 bg-purple-800 text-purple-100 rounded flex items-center justify-center font-bold text-xs hover:bg-purple-700 border border-purple-700">-</button>
+                            <span class="font-bold text-xs sm:text-sm w-4 text-center text-purple-100">${item.quantity}</span>
+                            <button onclick="changeQuantity(${item.id}, 1)" class="w-6 h-6 bg-purple-800 text-purple-100 rounded flex items-center justify-center font-bold text-xs hover:bg-purple-700 border border-purple-700">+</button>
+                        </div>
+                    </div>
+                `;
+            });
+            document.getElementById('cartTotal').innerText = `${totalPrice.toFixed(3)} ${translations[currentLang].currency}`;
+        }
+
+        function checkoutWhatsApp() {
+            if (cart.length === 0) {
+                alert(translations[currentLang].emptyAlert);
+                return;
+            }
+
+            let message = "";
+            let total = 0;
+
+            if (currentLang === 'en') {
+                message = "Hello BegoryPharma! I would like to place an order:\n\n";
+                cart.forEach((item, index) => {
+                    const subtotal = item.price * item.quantity;
+                    total += subtotal;
+                    message += `${index + 1}. *${item.nameEn}* [${item.brand}] x${item.quantity} - ${subtotal.toFixed(3)} KWD\n`;
+                });
+                message += `\n*Total Amount:* ${total.toFixed(3)} KWD\n`;
+                message += `Please confirm my order availability. Thank you!`;
+            } else {
+                message = "مرحباً بيجوري فارما! أود تقديم طلب شراء للمنتجات التالية:\n\n";
+                cart.forEach((item, index) => {
+                    const subtotal = item.price * item.quantity;
+                    total += subtotal;
+                    const translatedBrand = (item.brand === 'Brand Alpha') ? 'براند ألفا' : 'براند بيتا';
+                    message += `${index + 1}. *${item.nameAr}* [${translatedBrand}] ×${item.quantity} - ${subtotal.toFixed(3)} د.ك\n`;
+                });
+                message += `\n*الإجمالي الكلي:* ${total.toFixed(3)} د.ك\n`;
+                message += `يرجى تأكيد توفر الطلب. شكراً لكم!`;
+            }
+
+            const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+            window.open(whatsappUrl, '_blank');
+        }
+
+        window.onclick = function(event) {
+            const modal = document.getElementById('productInfoModal');
+            if (event.target == modal) {
+                closeProductInfo();
+            }
+        }
+
+        // INITIALIZATION
+        loadCartFromCookies();
+    </script>
+</body>
+</html>
